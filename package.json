@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "test:api": "node --test tests/api.test.cjs",
     "test:nutrition": "node --test tests/nutrition.test.cjs",
+    "test:leaderboard": "node --test tests/leaderboard.test.cjs",
     "preview": "vite preview",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
