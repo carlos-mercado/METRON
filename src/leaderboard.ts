@@ -1,17 +1,21 @@
 export const LIFTS = ['squat', 'bench', 'deadlift'] as const;
 export type Lift = (typeof LIFTS)[number];
 
+export type Unit = 'kg' | 'lbs';
+
 // A submitted one-rep max.
 export interface LiftRecord {
     userId: string;
+    name: string;
     lift: Lift;
     weight: number;
-    unit: 'kg' | 'lbs';
+    unit: Unit;
     date: number; // ms since epoch
 }
 
 export interface Total {
     userId: string;
+    name: string;
     kg: number;
     date: number; // when this total was reached
 }
@@ -20,6 +24,12 @@ const KG_PER_LB = 0.45359237;
 
 export function toKg(record: LiftRecord): number {
     return record.unit === 'kg' ? record.weight : record.weight * KG_PER_LB;
+}
+
+// For display, e.g. "142.9 kg" or "315 lbs".
+export function formatWeight(kg: number, unit: Unit): string {
+    const weight = unit === 'kg' ? kg : kg / KG_PER_LB;
+    return `${Math.round(weight * 10) / 10} ${unit}`;
 }
 
 // Each person's best for one lift, heaviest first. Ties go to whoever got there first.
@@ -42,7 +52,7 @@ export function rankTotals(records: LiftRecord[]): Total[] {
 
     for (const lift of LIFTS) {
         for (const record of rankLift(records, lift)) {
-            const total = totals.get(record.userId) ?? { userId: record.userId, kg: 0, date: 0 };
+            const total = totals.get(record.userId) ?? { userId: record.userId, name: record.name, kg: 0, date: 0 };
             total.kg += toKg(record);
             total.date = Math.max(total.date, record.date);
             totals.set(record.userId, total);

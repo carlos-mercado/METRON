@@ -13,6 +13,7 @@ import WorkoutTemplates from './Templates';
 import SessionSelect from './SessionSelect';
 import StartWorkout from './StartWorkout';
 import Nutrition from './Nutrition';
+import Records from './Records';
 
 interface AppProps { callback: Function; }
 
@@ -44,6 +45,7 @@ function App(props: AppProps)
                                 navigate('/stats');
                             }}>📈</button>
                             <button className="recordsButton" onClick={() => navigate('/nutrition')} aria-label="Nutrition" title="Nutrition" />
+                            <button className="leaderboardButton" onClick={() => navigate('/records')} aria-label="Leaderboard" title="Leaderboard" />
                         </div>
                     </>
                 } 
@@ -52,6 +54,7 @@ function App(props: AppProps)
                 <Route path="/start" element={<StartWorkout/>} />
                 <Route path="/stats" element={<Stats/>} />
                 <Route path="/nutrition" element={<Nutrition/>} />
+                <Route path="/records" element={<Records/>} />
                 <Route path="/settings" element={<Settings callback={props.callback}/>} />
                 <Route path="/templates" element={<WorkoutTemplates/>} />
                 <Route path="/session-select" element={<SessionSelect/>} />

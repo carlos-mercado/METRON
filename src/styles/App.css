@@ -122,6 +122,16 @@ padding: 0;
     -webkit-mask: url('../assets/food.png') center / contain no-repeat;
 }
 
+.leaderboardButton{
+    height: 70px;
+    width: 70px;
+    margin: 10px;
+    border: 0px;
+    border-radius: 10px;
+    background: var(--color-primary) url('../assets/trophy.svg') center / 28px no-repeat;
+    padding: 0;
+}
+
 .startWorkoutForm {
   display: inline-flex;
   align-items: center;

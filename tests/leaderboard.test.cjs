@@ -8,7 +8,7 @@ const source = readFileSync(new URL('../src/leaderboard.ts', `file://${__filenam
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
 const context = { exports: {} };
 vm.runInNewContext(compiled, context);
-const { rankLift, rankTotals, gymMaster } = context.exports;
+const { rankLift, rankTotals, gymMaster, toKg, formatWeight } = context.exports;
 
 const record = (userId, lift, weight, date = 1, unit = 'lbs') => ({ userId, lift, weight, unit, date });
 const ids = list => Array.from(list, entry => entry.userId);
@@ -39,4 +39,10 @@ test('the gym master has the highest total', () => {
     ];
     assert.equal(gymMaster(records).userId, 'allround');
     assert.equal(gymMaster([]), undefined);
+});
+
+test('formats weights in either unit without conversion drift', () => {
+    const kg = toKg(record('ann', 'squat', 315));
+    assert.equal(formatWeight(kg, 'lbs'), '315 lbs');
+    assert.equal(formatWeight(kg, 'kg'), '142.9 kg');
 });
