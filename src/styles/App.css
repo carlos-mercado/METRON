@@ -19,12 +19,20 @@ body {
   flex: 1 0 auto;
   display: flex;
   flex-direction: row;
-  flex-wrap: wrap;          /* allow children to wrap to next line */
   align-items: center;
   justify-content: center;
   text-align: center;
   width: 100%;
   margin: 0;
+}
+
+/* keep every button in one row: they shrink, staying square, on narrow phones */
+.mainContent > button {
+    flex: 0 1 70px;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 1;
+    margin: 10px clamp(4px, 1.5vw, 10px);
 }
 
 /* ensure the buttons stay compact and centered in their row */
