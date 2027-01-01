@@ -44,7 +44,8 @@
     border-color: var(--color-accent);
 }
 
-.records ol {
+.records ol,
+.records ul {
     padding: 0;
     list-style: none;
 }
@@ -62,6 +63,26 @@
 
 .records .ownRecord {
     outline: 2px solid var(--color-accent);
+}
+
+.records a {
+    color: var(--text-secondary);
+}
+
+.gymList a {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: inherit;
+    text-align: left;
+    text-decoration: none;
+}
+
+.records small {
+    display: block;
+    margin-top: 4px;
+    opacity: 0.8;
 }
 
 .records form {

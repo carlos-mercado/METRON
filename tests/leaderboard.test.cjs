@@ -10,14 +10,14 @@ const context = { exports: {} };
 vm.runInNewContext(compiled, context);
 const { rankLift, rankTotals, gymMaster, toKg, formatWeight } = context.exports;
 
-const record = (userId, lift, weight, date = 1, unit = 'lbs') => ({ userId, lift, weight, unit, date });
+const record = (userId, lift, weight, unit = 'lbs') => ({ userId, lift, weight, unit });
 const ids = list => Array.from(list, entry => entry.userId);
 
 test('ranks one best lift per person across units', () => {
     const ranked = rankLift([
         record('ann', 'bench', 200),
         record('ann', 'bench', 225),
-        record('bob', 'bench', 105, 1, 'kg'), // about 231 lbs
+        record('bob', 'bench', 105, 'kg'), // about 231 lbs
         record('bob', 'squat', 500),
     ], 'bench');
     assert.deepEqual(ids(ranked), ['bob', 'ann']);
@@ -25,9 +25,19 @@ test('ranks one best lift per person across units', () => {
 });
 
 test('ties go to whoever lifted it first', () => {
-    const records = [record('late', 'squat', 300, 2), record('early', 'squat', 300, 1)];
+    const records = [record('early', 'squat', 300), record('late', 'squat', 300)];
     assert.deepEqual(ids(rankLift(records, 'squat')), ['early', 'late']);
     assert.deepEqual(ids(rankTotals(records)), ['early', 'late']);
+});
+
+test('tied totals go to whoever completed theirs first', () => {
+    const records = [
+        record('slow', 'squat', 300),
+        record('fast', 'bench', 200),
+        record('fast', 'squat', 300),
+        record('slow', 'bench', 200),
+    ];
+    assert.deepEqual(ids(rankTotals(records)), ['fast', 'slow']);
 });
 
 test('the gym master has the highest total', () => {

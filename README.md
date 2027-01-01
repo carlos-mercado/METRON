@@ -44,6 +44,16 @@ Product data is attributed to Open Food Facts under ODbL in the nutrition page.
 
 Run calculation and barcode response checks with `npm run test:nutrition`.
 
+## Gym leaderboards
+
+The trophy button lists local gyms. Each gym has boards for squat, bench, and
+deadlift, and its gym master is whoever has the highest total of the three. Ties
+go to whoever got there first. Submitting a PR requires a nickname and being
+within 200 m of the gym; boards can be viewed from anywhere. Sorting gyms by
+distance happens on the device. Gyms are managed in the backend's `gyms.json`.
+
+Run ranking and distance checks with `npm run test:leaderboard`.
+
 ## Tech Stack
 
 - **Frontend:** React 19, TypeScript, Vite

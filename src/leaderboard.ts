@@ -3,21 +3,20 @@ export type Lift = (typeof LIFTS)[number];
 
 export type Unit = 'kg' | 'lbs';
 
-// A submitted one-rep max.
+// A submitted one-rep max. Lists of records are always oldest first.
 export interface LiftRecord {
     userId: string;
     name: string;
     lift: Lift;
     weight: number;
     unit: Unit;
-    date: number; // ms since epoch
 }
 
 export interface Total {
     userId: string;
     name: string;
     kg: number;
-    date: number; // when this total was reached
+    reached: number; // position of the record that completed this total
 }
 
 const KG_PER_LB = 0.45359237;
@@ -36,7 +35,7 @@ export function formatWeight(kg: number, unit: Unit): string {
 export function rankLift(records: LiftRecord[], lift: Lift): LiftRecord[] {
     const sorted = records
         .filter(record => record.lift === lift)
-        .sort((a, b) => toKg(b) - toKg(a) || a.date - b.date);
+        .sort((a, b) => toKg(b) - toKg(a)); // sorting keeps the older of two equal lifts first
 
     const seen = new Set<string>();
     return sorted.filter(record => {
@@ -52,14 +51,14 @@ export function rankTotals(records: LiftRecord[]): Total[] {
 
     for (const lift of LIFTS) {
         for (const record of rankLift(records, lift)) {
-            const total = totals.get(record.userId) ?? { userId: record.userId, name: record.name, kg: 0, date: 0 };
+            const total = totals.get(record.userId) ?? { userId: record.userId, name: record.name, kg: 0, reached: 0 };
             total.kg += toKg(record);
-            total.date = Math.max(total.date, record.date);
+            total.reached = Math.max(total.reached, records.indexOf(record));
             totals.set(record.userId, total);
         }
     }
 
-    return [...totals.values()].sort((a, b) => b.kg - a.kg || a.date - b.date);
+    return [...totals.values()].sort((a, b) => b.kg - a.kg || a.reached - b.reached);
 }
 
 // The person with the highest total, or undefined if the gym has no records yet.

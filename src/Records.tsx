@@ -1,60 +1,76 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { apiFetch } from './api';
+import { Link, useParams } from 'react-router-dom';
+import { getAuth } from 'firebase/auth';
+import { apiJson } from './api';
 import { useAuth } from './Auth';
 import { useUnits } from './Context';
+import app from './firebaseConfig';
+import type { Gym } from './Gyms';
+import NicknameForm from './NicknameForm';
 import { LIFTS, formatWeight, gymMaster, rankLift, toKg, type Lift, type LiftRecord } from './leaderboard';
+import { getLocation } from './location';
 import './styles/Records.css';
 
-// Everyone shares one gym until people can create and join their own.
-const RECORDS_PATH = '/gyms/metron/records';
+function googleFirstName(): string {
+    const name = getAuth(app).currentUser?.displayName ?? '';
+    return name.split(' ')[0].slice(0, 20);
+}
 
 function Records()
 {
+    const { gymId } = useParams();
     const { userId } = useAuth();
     const { units } = useUnits();
+    const [gymName, setGymName] = useState('');
     const [records, setRecords] = useState<LiftRecord[] | null>(null);
+    const [nickname, setNickname] = useState<string | null>(null);
+    const [editingNickname, setEditingNickname] = useState(false);
     const [lift, setLift] = useState<Lift>('squat');
     const [weight, setWeight] = useState('');
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
 
+    const recordsPath = `/gyms/${gymId}/records`;
+
     useEffect(() => {
         async function load() {
             try {
-                const response = await apiFetch(RECORDS_PATH);
-                if (!response.ok) throw new Error(`Status ${response.status}`);
-                setRecords((await response.json()).records);
+                const [gymData, recordData, profile] = await Promise.all([
+                    apiJson<{ gyms: Gym[] }>('/gyms'),
+                    apiJson<{ records: LiftRecord[] }>(recordsPath),
+                    apiJson<{ nickname: string | null }>('/profile'),
+                ]);
+                setGymName(gymData.gyms.find(gym => gym.id === gymId)?.name ?? '');
+                setRecords(recordData.records);
+                setNickname(profile.nickname);
             } catch (err) {
-                console.error('Failed to load records:', err);
-                setError('Could not load the leaderboard.');
+                setError((err as Error).message);
             }
         }
         load();
-    }, []);
+    }, [gymId, recordsPath]);
 
     async function submitRecord(event: FormEvent) {
         event.preventDefault();
         setSaving(true);
         setError('');
         try {
-            const response = await apiFetch(RECORDS_PATH, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ lift, weight: Number(weight), unit: units }),
-            });
-            const data = await response.json();
-            if (response.ok) {
-                setRecords([...(records ?? []), data.record]);
-                setWeight('');
-            } else {
-                setError(data.error);
-            }
+            const location = await getLocation();
+            const submission = { lift, weight: Number(weight), unit: units, ...location };
+            const { record } = await apiJson<{ record: LiftRecord }>(recordsPath, 'POST', submission);
+            setRecords([...(records ?? []), record]);
+            setWeight('');
         } catch (err) {
-            console.error('Failed to submit record:', err);
-            setError('Could not submit your PR.');
+            setError((err as Error).message);
         } finally {
             setSaving(false);
         }
+    }
+
+    function nicknameSaved(name: string) {
+        setNickname(name);
+        setEditingNickname(false);
+        setRecords((records ?? []).map(record => record.userId === userId ? { ...record, name } : record));
     }
 
     if (!records) return <p className="records">{error || 'Loading...'}</p>;
@@ -64,11 +80,12 @@ function Records()
 
     return (
         <main className="records">
+            <p><Link to="/gyms">All gyms</Link></p>
             <section className="gymMaster">
-                <h1>Gym Master</h1>
+                <h1>{gymName}</h1>
                 {master
-                    ? <p>👑 {master.name}: {formatWeight(master.kg, units)} total</p>
-                    : <p>No one yet. Submit a PR to claim the title.</p>}
+                    ? <p>👑 Gym Master {master.name}: {formatWeight(master.kg, units)} total</p>
+                    : <p>No gym master yet. Submit a PR to claim the title.</p>}
             </section>
 
             <div className="liftTabs">
@@ -89,20 +106,28 @@ function Records()
                 ))}
             </ol>
 
-            <form onSubmit={submitRecord}>
-                <input
-                    type="number"
-                    min="0.5"
-                    step="any"
-                    required
-                    value={weight}
-                    onChange={event => setWeight(event.target.value)}
-                    placeholder={`${lift} 1RM (${units})`}
-                    aria-label={`${lift} one-rep max in ${units}`}
-                />
-                <button disabled={saving}>Submit PR</button>
-            </form>
-            {error && <p role="alert">{error}</p>}
+            {!nickname || editingNickname ? (
+                <NicknameForm suggestion={nickname ?? googleFirstName()} onSaved={nicknameSaved} />
+            ) : (
+                <>
+                    <form onSubmit={submitRecord}>
+                        <input
+                            type="number"
+                            min="0.5"
+                            step="any"
+                            required
+                            value={weight}
+                            onChange={event => setWeight(event.target.value)}
+                            placeholder={`${lift} 1RM (${units})`}
+                            aria-label={`${lift} one-rep max in ${units}`}
+                        />
+                        <button disabled={saving}>{saving ? 'Checking...' : 'Submit PR'}</button>
+                    </form>
+                    {error && <p role="alert">{error}</p>}
+                    <small>You must be at the gym to submit. Your location is checked but not saved.</small>
+                    <p><button onClick={() => setEditingNickname(true)}>Change nickname ({nickname})</button></p>
+                </>
+            )}
         </main>
     );
 }
