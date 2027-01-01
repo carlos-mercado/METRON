@@ -1,0 +1,105 @@
+.records {
+    width: min(480px, calc(100% - 32px));
+    margin: 24px auto;
+    text-align: center;
+    font-family: system-ui, sans-serif;
+}
+
+.records h1 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.gymMaster {
+    padding: 16px;
+    border: 2px solid var(--color-accent-light);
+    border-radius: 12px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+.records button {
+    min-height: 42px;
+    padding: 8px 14px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: var(--color-primary);
+    color: var(--text-on-primary);
+    font: inherit;
+    cursor: pointer;
+}
+
+.liftTabs {
+    display: flex;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.liftTabs button {
+    flex: 1;
+    text-transform: capitalize;
+}
+
+.liftTabs button[aria-pressed="true"] {
+    border-color: var(--color-accent);
+}
+
+.records ol,
+.records ul {
+    padding: 0;
+    list-style: none;
+}
+
+.records li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 8px 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+.records .ownRecord {
+    outline: 2px solid var(--color-accent);
+}
+
+.records a {
+    color: var(--text-secondary);
+}
+
+.gymList a {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: inherit;
+    text-align: left;
+    text-decoration: none;
+}
+
+.records small {
+    display: block;
+    margin-top: 4px;
+    opacity: 0.8;
+}
+
+.records form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.records input {
+    flex: 1;
+    box-sizing: border-box;
+    min-width: 0;
+    height: 42px;
+    margin: 0;
+    padding: 0 8px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font: inherit;
+}
